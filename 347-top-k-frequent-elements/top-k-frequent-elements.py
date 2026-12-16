@@ -1,23 +1,23 @@
 import heapq
-class Solution(object):
-    def topKFrequent(self, nums, k):
-        """
-        :type nums: List[int]
-        :type k: int
-        :rtype: List[int]
-        """
-        hset = {}
-        for num in nums:
-            hset[num] = hset.get(num, 0) + 1
-
+class Solution:
+    def topKFrequent(self, nums: List[int], k: int) -> List[int]:
+        # size-k min heap: stores k MOST frequent nums
+        # min frequency bubbles to heap[0]
         heap = []
-        for num, freq in hset.items():
+
+        frequencies = {} # num -> frequency
+        for num in nums:
+            frequencies[num] = 1 + frequencies.get(num, 0)
+
+        for num, freq in frequencies.items():
             if len(heap) < k:
                 heapq.heappush(heap, (freq, num))
-            else:
-                heapq.heappush(heap, (freq, num))
-                heapq.heappop(heap)
-        ans = [0] * k
-        for i in range(k):
-            ans[i] = heap[i][1]
-        return ans
+            else: # len >= k
+                heapq.heappushpop(heap, (freq, num))
+
+
+        res = []
+        for _, num in heap:
+            res.append(num)
+        
+        return res
