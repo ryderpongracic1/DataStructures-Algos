@@ -2,26 +2,35 @@ from collections import defaultdict
 class TimeMap:
 
     def __init__(self):
-        self.cache = defaultdict(list) # key -> [(timestamp, val), ...]
+        self.cache = defaultdict(list) # key -> [(t0, v), (t1, val)]
 
     def set(self, key: str, value: str, timestamp: int) -> None:
         self.cache[key].append((timestamp, value))
 
     def get(self, key: str, timestamp: int) -> str:
-        left, right = 0, len(self.cache[key]) - 1
-        while left <= right:
+        if key not in self.cache:
+            return ''
+
+        entries = self.cache[key]
+        left = 0
+        right = len(entries)
+
+        # valid: timestamp_prev <= timestamp
+        while left < right:
             mid = (left + right) // 2
-            timestamp_prev = self.cache[key][mid][0]
+
+            timestamp_prev = entries[mid][0]
+
+            # invalid timestamp, search for better
             if timestamp_prev > timestamp:
-                right = mid - 1
+                right = mid
+            
+            # valid timestamp, search for better
             else:
                 left = mid + 1
-        if right == -1:
+            # on conclusion, left = first INVALID timestamp
+
+        if left == 0:
             return ''
-        return self.cache[key][right][1]
 
-
-# Your TimeMap object will be instantiated and called as such:
-# obj = TimeMap()
-# obj.set(key,value,timestamp)
-# param_2 = obj.get(key,timestamp)
+        return entries[left - 1][1]
