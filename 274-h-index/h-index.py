@@ -1,21 +1,26 @@
 class Solution:
     def hIndex(self, citations: list[int]) -> int:
-        citations.sort(reverse=True)
-        # process papers in decreasing order
-        # papers left of idx i will have AT LEAST as many citations as citations[i]
+        n = len(citations)
+        # h is bounded by n: 0 <= h <= n
+        # citations = [200, 4, 1] is equivalent to [3, 3, 1]
+        # citations[i] = min(c, n) is ideal for bucket counting
 
-        h = 0
+        buckets = [0] * (n + 1) # buckets[h] = num papers with h citations
 
-        for i, c in enumerate(citations):
+        # frequency buckets
+        for c in citations:
+            # citations [3, 0, 5, 1, 6] -> capped [3, 0, 5, 1, 5]
+            buckets[min(c, n)] += 1
+            # frequency count: [h=0: 1, h=1: 1, ..., h=5: 2]
 
-            # citations[0:i] (all previous papers)
-            # have each been cited at least c times 
-            if c >= i + 1:
-                # save number of papers cited at least c times
-                h = i + 1
+        papers = 0 # total num papers with at least h citations
 
-            # there will never be papers with enough citations to support a better h
-            else:
-                break
+        for h in range(n, -1 , -1):
+            papers += buckets[h]
 
-        return h
+            # have seen enough papers with at least h citations
+            if papers >= h:
+                # rev search: optimal solution found
+                return h
+        
+        return 0
