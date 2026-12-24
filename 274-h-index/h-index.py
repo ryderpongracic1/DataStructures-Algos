@@ -1,18 +1,21 @@
 class Solution:
-    def hIndex(self, citations: List[int]) -> int:
-        n = len(citations)
-        buckets = [0] * (n + 1)
+    def hIndex(self, citations: list[int]) -> int:
+        citations.sort(reverse=True)
+        # process papers in decreasing order
+        # papers left of idx i will have AT LEAST as many citations as citations[i]
 
-        for c in citations:
-            if c > n:
-                buckets[n] += 1
+        h = 0
+
+        for i, c in enumerate(citations):
+
+            # citations[0:i] (all previous papers)
+            # have each been cited at least c times 
+            if c >= i + 1:
+                # save number of papers cited at least c times
+                h = i + 1
+
+            # there will never be papers with enough citations to support a better h
             else:
-                buckets[c] += 1
+                break
 
-        citations = 0    
-        for h in range(n, -1, -1):
-            citations += buckets[h]
-            if citations >= h:
-                return h
-
-        return 0
+        return h
