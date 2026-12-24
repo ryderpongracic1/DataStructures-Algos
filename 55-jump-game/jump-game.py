@@ -1,13 +1,14 @@
 class Solution:
-    def canJump(self, nums: List[int]) -> bool:
-        farthest = 0
+    def canJump(self, nums: list[int]) -> bool:
+        n = len(nums)
+        target = n - 1
 
-        for i in range(len(nums)):
-            if i > farthest:
-                return False
-            
-            farthest = max(farthest, i + nums[i])
+        # loop backwards to reach target idx
+        for i in range(n - 2, -1, -1):
+            # is target reachable from curr idx jump?
+            if nums[i] + i >= target:
+                # update target: we can reach target from current idx
+                target = i
 
-            if farthest >= len(nums) - 1:
-                return True
-        return True
+        # reachable from idx 0
+        return target == 0
