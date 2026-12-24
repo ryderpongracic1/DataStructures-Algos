@@ -1,11 +1,10 @@
 class Solution:
-    def maxProfit(self, prices: List[int]) -> int:
-        prev = prices[0]
-        res = 0
-        for p in prices[1:]:
-            if p > prev:
-                res = max(res, p - prev)
-            else:
-                prev = p
+    def maxProfit(self, prices: list[int]) -> int:
+        buy = float('inf')
+        profit = 0
 
-        return res
+        for price in prices:
+            buy = min(buy, price)
+            profit = max(profit, price - buy)
+
+        return profit
