@@ -1,20 +1,23 @@
 class Solution:
     def trap(self, height: list[int]) -> int:
         n = len(height)
-        if n == 0:
-            return 0
-        max_left = [0] * n
-        max_right = [0] * n
 
-        max_left[0] = height[0]
+        leftmax = [0] * n # leftmax[i] = highest bar that's left of i
+        leftmax[0] = height[0]
+
         for i in range(1, n):
-            max_left[i] = max(max_left[i - 1], height[i])
-
-        max_right[n - 1] = height[n - 1]
-        for i in range(n - 2, -1, -1):
-            max_right[i] = max(max_right[i + 1], height[i])
+            leftmax[i] = max(leftmax[i - 1], height[i])
         
-        res = 0
-        for i in range(n):
-            res += max(0, min(max_left[i], max_right[i]) - height[i])
-        return res
+        rightmax = [0] * n # rightmax[i] = max bar that's right of i
+        rightmax[n - 1] = height[n - 1]
+
+        for i in range(n - 2, -1, -1):
+            rightmax[i] = max(rightmax[i + 1], height[i])
+        
+        water = 0
+        # water cannot be trapped around edges
+        for i in range(1, n - 1):
+            trapped = min(leftmax[i], rightmax[i]) - height[i]
+            water += max(trapped, 0)
+
+        return water
