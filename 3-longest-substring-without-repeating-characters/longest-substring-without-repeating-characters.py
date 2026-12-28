@@ -1,17 +1,19 @@
 class Solution:
     def lengthOfLongestSubstring(self, s: str) -> int:
         res = 0
-        seen = set()
+        seen = {} # char -> last idx char appeared
         left = 0
 
         for right in range(len(s)):
-            # clean window for new s[right]
-            while s[right] in seen:
-                # remove s[left] until it clears right's char
-                seen.remove(s[left])
-                left += 1
+            char = s[right]
 
-            seen.add(s[right])
+            # on repeat: earliest valid starting point is 1 pos after prev occurrence
+            if char in seen:
+                # jump left ptr to correct position
+                left = max(left, seen[char] + 1)
+
+            seen[char] = right
+
             res = max(res, right - left + 1)
 
         return res
