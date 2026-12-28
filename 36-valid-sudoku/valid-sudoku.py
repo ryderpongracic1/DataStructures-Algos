@@ -1,45 +1,23 @@
 class Solution:
     def isValidSudoku(self, board: list[list[str]]) -> bool:
+        rows = [set() for _ in range(9)]
+        cols = [set() for _ in range(9)]
+        boxes = [set() for _ in range(9)]
 
-        # Clear each row
-        for row in range(9):
-            seen = set()
-            for col in range(9):
-                if board[row][col] == '.':
+        for r in range(9):
+            for c in range(9):
+                val = board[r][c]
+
+                if val == '.':
                     continue
 
-                if board[row][col] in seen:
+                box_idx = (r // 3) * 3 + (c // 3) # 0, 1, 2, ..., 9
+
+                if val in rows[r] or val in cols[c] or val in boxes[box_idx]:
                     return False
 
-                seen.add(board[row][col])
-
-        # Clear each col
-        for col in range(9):
-            seen = set()
-            for row in range(9):
-                if board[row][col] == '.':
-                    continue
-
-                if board[row][col] in seen:
-                    return False
-
-                seen.add(board[row][col])
-
-        # Clear each 3x3
-        for box in range(9):
-            seen = set()
-
-            # normalize coordinates to 3x3
-            box_r = (box // 3) * 3 # 3x3: [0,0,0], [3,3,3], [6,6,6]
-            box_c = (box % 3) * 3 # 3x3: [0,3,6], [0,3,6], [0,3,6]
-            for cell in range(9):
-                r = box_r + cell // 3
-                c = box_c + cell % 3
-                if board[r][c] == '.':
-                    continue
-                if board[r][c] in seen:
-                    return False
-
-                seen.add(board[r][c])
+                rows[r].add(val)
+                cols[c].add(val)
+                boxes[box_idx].add(val)
 
         return True
