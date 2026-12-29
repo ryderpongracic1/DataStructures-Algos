@@ -1,15 +1,20 @@
-class Solution(object):
-    def isValid(self, s):
-        """
-        :type s: str
-        :rtype: bool
-        """
-        matches = {']':'[', ')':'(', '}':'{'}
+class Solution:
+    def isValid(self, s: str) -> bool:
+        match = {')': '(', ']': '[', '}': '{'}
         stack = []
-        for c in s:
-            if c in matches:
-                if not stack or matches[c] != stack.pop():
-                    return False
-            else:
-                stack.append(c)
+
+        for char in s:
+            # open parenthesis: save to match later
+            if char not in match:
+                stack.append(char)
+                continue
+            
+            # closed parenthesis: check most recently seen open parenthesis
+            if not stack or stack[-1] != match[char]:
+                return False
+
+            # remove matched open parenthesis
+            stack.pop()
+
+        # empty stack = all chars matched
         return not stack
