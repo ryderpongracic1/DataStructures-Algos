@@ -1,10 +1,14 @@
+from collections import defaultdict
 class Solution:
     def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
-        anagrams = collections.defaultdict(list) # hashed anagram -> words
-        for s in strs:
-            word = [0] * 26
-            for c in s:
-                word[ord('a') - ord(c)] += 1
-            anagrams[tuple(word)].append(s)
+
+        anagrams = defaultdict(list) # frequency tuple -> words
+        for word in strs:
+            chars = [0] * 26
+
+            for char in word:
+                chars[ord(char) - ord('a')] += 1
+
+            anagrams[tuple(chars)].append(word)
 
         return list(anagrams.values())
