@@ -1,11 +1,24 @@
 class Solution:
     def simplifyPath(self, path: str) -> str:
-        stack = []
-        for char in path.split('/'):
-            if char == '..':
-                if stack:
-                    stack.pop()
-            elif char and char != '.':
-                stack.append(char)
+        segments = path.split('/')
+        res = []
 
-        return '/' + '/'.join(stack)
+        for seg in segments:
+
+            # empty seg: was split '/'
+            # . is current dir: nothing changes
+            if not seg or seg == '.':
+                continue
+
+            # .. is parent dir
+            elif seg == '..':
+                # pop most recent dir unless root
+                if res:
+                    res.pop()
+                continue
+
+            # valid dir name
+            else:
+                res.append(seg)
+
+        return '/' + '/'.join(res)
