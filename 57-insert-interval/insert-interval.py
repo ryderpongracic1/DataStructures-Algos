@@ -1,23 +1,30 @@
 class Solution:
-    def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:
+    def insert(self, intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:
+        n = len(intervals)
         merged = []
-        for i in range(len(intervals)):
-            # curr starts after target completely finishes
-            # target belongs here
-            if intervals[i][0] > newInterval[1]:
-                merged.append(newInterval)
-                return merged + intervals[i:]
 
-            # curr completely finishes before target starts
-            # curr belongs here
-            elif intervals[i][1] < newInterval[0]:
-                merged.append(intervals[i])
+        i = 0
+        start, end = newInterval
 
-            # curr starts before target finishes
-            # or target starts before curr ends
-            # = overlap
-            else:
-                newInterval[0] = min(newInterval[0], intervals[i][0])
-                newInterval[1] = max(newInterval[1], intervals[i][1])
-        merged.append(newInterval)
+        # Add intervals completely before newInterval
+        while i < n and intervals[i][1] < start:
+            merged.append(intervals[i])
+            i += 1
+
+        # overlapping interval: interval[0] <= end and start <= interval[1]
+
+        # Merge overlapping intervals
+        while i < n and intervals[i][0] <= end:
+            start = min(start, intervals[i][0])
+            end = max(end, intervals[i][1])
+            i += 1
+
+        # add the merged interval
+        merged.append([start, end])
+
+        # Add intervals completely after merged interval
+        while i < n: # and intervals[i][0] > end
+            merged.append(intervals[i])
+            i += 1
+
         return merged
