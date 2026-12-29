@@ -1,18 +1,21 @@
 class Solution:
     def findMinArrowShots(self, points: list[list[int]]) -> int:
-        # shoot arrow as far right as possible
-        points.sort(key=lambda x: x[1])
+        points.sort()
 
-        # shoot the first arrow at earliest ending balloon
-        res = 1
-        arrow = points[0][1]
+        arrows = 1
+        intersection_end = points[0][1]
 
-        for i in range(1, len(points)):
-            x1, x2 = points[i]
+        for start, end in points:
 
-            # balloon does not intersect last arrow
-            if x1 > arrow:
-                res += 1
-                arrow = x2
+            # cannot be shared
+            if start > intersection_end:
+                # shoot another arrow
+                arrows += 1
+                intersection_end = end
+            
+            # share arrow
+            else:
+                # shrink common area
+                intersection_end = min(intersection_end, end)
 
-        return res
+        return arrows
